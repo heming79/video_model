@@ -4,6 +4,11 @@ from app import db
 from app.models import Provider, Model, LeaderboardEntry, CompareData
 from sqlalchemy import and_, or_
 
+def str_to_bool(value):
+    if value is None:
+        return None
+    return value.lower() in ('true', '1', 'yes', 't')
+
 @api_bp.route('/providers', methods=['GET'])
 def get_providers():
     providers = Provider.query.order_by(Provider.name).all()
@@ -20,8 +25,8 @@ def get_models():
     
     provider_id = request.args.get('provider_id', type=int)
     model_type = request.args.get('model_type')
-    is_open_weight = request.args.get('is_open_weight', type=bool)
-    supports_audio = request.args.get('supports_audio', type=bool)
+    is_open_weight = str_to_bool(request.args.get('is_open_weight'))
+    supports_audio = str_to_bool(request.args.get('supports_audio'))
     
     if provider_id:
         query = query.filter(Model.provider_id == provider_id)
@@ -45,7 +50,7 @@ def get_leaderboard():
     query = LeaderboardEntry.query
     
     category = request.args.get('category')
-    with_audio = request.args.get('with_audio', type=bool)
+    with_audio = str_to_bool(request.args.get('with_audio'))
     model_id = request.args.get('model_id', type=int)
     
     if category:
@@ -55,18 +60,18 @@ def get_leaderboard():
     if model_id:
         query = query.filter(LeaderboardEntry.model_id == model_id)
     
-    entries = query.order_by(LeaderboardEntry.elo_rank.asc().nulls_last()).all()
+    entries = query.order_by(LeaderboardEntry.elo_rank.asc()).all()
     return jsonify([e.to_dict() for e in entries])
 
 @api_bp.route('/leaderboard/<string:category>', methods=['GET'])
 def get_leaderboard_by_category(category):
-    with_audio = request.args.get('with_audio', type=bool)
+    with_audio = str_to_bool(request.args.get('with_audio'))
     
     query = LeaderboardEntry.query.filter(LeaderboardEntry.category == category)
     if with_audio is not None:
         query = query.filter(LeaderboardEntry.with_audio == with_audio)
     
-    entries = query.order_by(LeaderboardEntry.elo_rank.asc().nulls_last()).all()
+    entries = query.order_by(LeaderboardEntry.elo_rank.asc()).all()
     return jsonify([e.to_dict() for e in entries])
 
 @api_bp.route('/compare', methods=['GET'])
@@ -74,7 +79,7 @@ def get_compare_data():
     query = CompareData.query
     
     category = request.args.get('category')
-    with_audio = request.args.get('with_audio', type=bool)
+    with_audio = str_to_bool(request.args.get('with_audio'))
     data_type = request.args.get('data_type')
     
     if category:
