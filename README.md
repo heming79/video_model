@@ -108,6 +108,11 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
+**注意事项**:
+- 使用 `requirements.txt` 中的版本范围而不是固定版本，以确保 Python 3.13 兼容性
+- `mysqlclient` 已被移除（Windows 上难以安装），改用纯 Python 的 `PyMySQL`
+- 如果遇到 SQLAlchemy 相关错误，请确保升级到 2.0.30+: `pip install --upgrade SQLAlchemy`
+
 ### 4. 导入数据
 
 #### 使用示例数据（推荐）
@@ -529,6 +534,25 @@ python import_data.py
 确保：
 - 已安装所有依赖
 - 测试使用独立的内存数据库，不需要 MySQL
+
+### 5. Python 3.13 兼容性问题
+
+本项目已针对 Python 3.13 进行了以下修复：
+
+1. **SQLAlchemy 版本**: 使用 `SQLAlchemy>=2.0.30`（2.0.23 及以下版本不兼容 Python 3.13）
+2. **移除 mysqlclient**: Windows 上 mysqlclient 安装需要 Visual C++ 编译环境，已改用纯 Python 实现的 `PyMySQL`
+3. **metadata 字段名**: SQLAlchemy 2.x 中 `metadata` 是保留关键字，`CompareData` 模型中已将 `metadata` 字段映射为 `data_metadata`
+
+### 6. Docker 网络模式
+
+**重要**: 已从 `host` 网络模式改为 `bridge` 桥接模式：
+
+- 原配置: `network_mode: "host"` (Windows Docker 不推荐使用，且会忽略 ports 配置)
+- 新配置: 使用标准端口映射 `3306:3306`
+
+这是因为：
+1. Windows 上 Docker Desktop 的 host 网络模式有很多限制
+2. 原配置会出现警告: "Published ports are discarded when using host network mode"
 
 ## 开发指南
 

@@ -110,7 +110,7 @@ class CompareData(db.Model):
     with_audio = db.Column(db.Boolean, default=False)
     data_type = db.Column(db.String(50), nullable=False)
     value = db.Column(db.Float)
-    metadata = db.Column(db.JSON)
+    data_metadata = db.Column('metadata', db.JSON)
     scraped_at = db.Column(db.DateTime, default=datetime.utcnow)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
@@ -122,7 +122,7 @@ class CompareData(db.Model):
             'with_audio': self.with_audio,
             'data_type': self.data_type,
             'value': self.value,
-            'metadata': self.metadata,
+            'metadata': self.data_metadata,
             'scraped_at': self.scraped_at.isoformat() if self.scraped_at else None,
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
